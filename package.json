@@ -1,0 +1,21 @@
+{
+  "name": "wunderkammer",
+  "version": "5.8.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tools/fights.mjs && node tools/runs.mjs && node tools/golden.mjs",
+    "golden": "node tools/golden.mjs --write",
+    "balance": "node tools/balance.mjs",
+    "reference": "node tools/fights.mjs --reference && node tools/runs.mjs --reference",
+    "ink": "node tools/ink.mjs",
+    "report": "node tools/report.mjs",
+    "report3": "node tools/report3.mjs --acts=3",
+    "rate": "node tools/rate.mjs",
+    "cards": "node tools/cards.mjs",
+    "meta": "node tools/meta.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}

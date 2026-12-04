@@ -1,0 +1,29 @@
+{
+ "version": "v5.16",
+ "files": {
+  "art/art.js": "c9b293adac",
+  "content/cards.js": "cc57c011ee",
+  "content/codex.js": "614a03b391",
+  "content/collection.js": "7ff02bbc21",
+  "content/enemies.js": "cc25682e74",
+  "content/index.js": "04c25959d3",
+  "content/rules.js": "63709835cf",
+  "content/run.js": "824c1ae4ed",
+  "css/fonts.css": "3c024c28bf",
+  "css/main.css": "3e284c1bb0",
+  "css/room.css": "4e24e62fae",
+  "engine/collection.js": "9641648fa6",
+  "engine/combat.js": "39a048322c",
+  "engine/game.js": "ad57b00bda",
+  "engine/meta.js": "27238bc7ae",
+  "engine/rng.js": "c4094b7ef5",
+  "engine/run.js": "6d7fed6bd8",
+  "ui/app.js": "93ef137eea",
+  "ui/boot.js": "2e861ae68f",
+  "ui/foefx.js": "7ff9df8bf5",
+  "ui/playtest.js": "70789d0ba3",
+  "ui/room.js": "83e8799c9b",
+  "ui/sound.js": "eac988f9ff",
+  "ui/view.js": "82da0e4659"
+ }
+}

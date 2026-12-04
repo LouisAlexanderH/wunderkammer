@@ -1,0 +1,114 @@
+# S3 audio pipeline (v5.8, Act III "The Cabinet"). Save as .py to run. Needs ffmpeg (with rubberband), numpy, scipy, librosa.
+# Same method as tools/audio/s2-audio.py.txt; functions unchanged, only the sources and build() differ.
+# Sources (Scenario, 2 Dec 2026, Minimax Music 3.0): map (a Dutch consort pavan) asset_88SBbdYaxbg2XhhZqme3UnMb,
+# fights (stile concitato battle music) asset_KJp9nKgWXz7CNp4Srv94uNBn, the Thirty Years' War (a grave war processional) asset_4LZ4j1mjJtu9k4NJb9NkotCv;
+# ElevenLabs Sound Effects v3: guardroom ambience asset_AroJWfCDyBpRJ5QwLLXwTGDf, musket asset_MnoVWAHRpeYMzNYZgAERp8Mj, wave asset_2V64j2SzGSf5mwgWvYdpHkB6.
+import sys,subprocess,numpy as np
+RAW='/home/claude/raw3/'; OUT='/home/claude/wk/audio/'
+
+def find_loop(f,Lmin,Lmax,xfb,smin=0):
+ import librosa
+ y,sr=librosa.load(f,sr=22050,mono=True)
+ tempo,beats=librosa.beat.beat_track(y=y,sr=sr,units='time')
+ tempo=float(np.atleast_1d(tempo)[0]); bp=60/tempo
+ print('tempo %.1f bpm, beat %.3fs, %d beats'%(tempo,bp,len(beats)))
+ d=np.diff(beats); print('beat interval median %.3f std %.3f'%(np.median(d),np.std(d)))
+ hop=512
+ C=librosa.feature.chroma_cqt(y=y,sr=sr,hop_length=hop)
+ M=librosa.feature.mfcc(y=y,sr=sr,hop_length=hop,n_mfcc=13)
+ Rm=librosa.feature.rms(y=y,hop_length=hop)[0]
+ fr=lambda t:int(t*sr/hop)
+ def feat(t0,t1):
+     a,b=fr(t0),fr(t1)
+     c=C[:,a:b].mean(1); c/=np.linalg.norm(c)+1e-9
+     m=M[1:,a:b].mean(1)
+     r=20*np.log10(Rm[a:b].mean()+1e-9)
+     return c,m,r
+ best=[]; B=beats
+ for i,s in enumerate(B):
+     if s<smin: continue
+     cs,ms,rs=feat(s,s+xfb*bp)
+     for j in range(i+1,len(B)):
+         e=B[j]
+         if e-s<Lmin: continue
+         if e-s>Lmax: break
+         if e>len(y)/sr-1: break
+         if j-xfb<=i: continue
+         ce,me,re=feat(B[j-xfb],e)
+         cos=float(cs@ce); score=cos*2-np.linalg.norm(ms-me)/40-abs(rs-re)/3
+         best.append((score,s,e,B[j-xfb],e-B[j-xfb],rs,re,cos,np.linalg.norm(ms-me)))
+ best.sort(reverse=True)
+ for b in best[:8]: print("score %.3f s %.2f e %.2f len %.1f xf %.3f rms %.1f/%.1f cos %.3f mfccd %.1f"%(b[0],b[1],b[2],b[2]-b[1],b[4],b[5],b[6],b[7],b[8]))
+
+def run(a): return subprocess.run(a,capture_output=True,text=True)
+def lufs(f):
+    t=run(['ffmpeg','-hide_banner','-nostats','-i',f,'-af','ebur128=peak=true','-f','null','-']).stderr
+    return float(t.split('I:')[-1].split('LUFS')[0]),float(t.split('Peak:')[-1].split('dBFS')[0])
+def limit(x,thr,sr=44100):
+    # lookahead peak limiter: 5 ms lookahead, release over 80 ms
+    from scipy.ndimage import minimum_filter1d
+    a=np.abs(x).max(1); need=np.minimum(1,thr/np.maximum(a,1e-9))
+    la=int(.005*sr); g=minimum_filter1d(need,2*la+1,origin=0)
+    rel=np.exp(-1/(.08*sr)); out=np.empty_like(g); cur=1.0
+    for i in range(len(g)):
+        cur=g[i] if g[i]<cur else cur*rel+g[i]*(1-rel); out[i]=cur
+    return x*out[:,None]
+def tame(x,over_db,sr=44100):
+    # ambience only: pulls single loud events (a knock, a bell) down to at most over_db above the median 50 ms level
+    w=int(.05*sr); n=len(x)//w
+    env=np.array([np.sqrt(np.mean(x[i*w:(i+1)*w]**2)) for i in range(n)])
+    cap=np.median(env)*10**(over_db/20); g=np.minimum(1,cap/np.maximum(env,1e-9))
+    from scipy.ndimage import minimum_filter1d,uniform_filter1d
+    g=uniform_filter1d(minimum_filter1d(g,5),5)
+    gs=np.interp(np.arange(len(x)),np.arange(n)*w+w/2,g)
+    return x*gs[:,None]
+def music(src,s,e,out,target,br='80k',tame_db=None,edge=True,lim_db=-1.5):
+    # lim_db: sample-peak ceiling before AAC; the Bonfire's drum hits overshoot by about 3 dB in AAC, so it gets -4 and 96k
+    tmp='/tmp/seg.wav'
+    run(['ffmpeg','-y','-v','quiet','-i',RAW+src,'-ss',str(s),'-to',str(e),'-ar','44100','-c:a','pcm_f32le',tmp])
+    x=np.frombuffer(subprocess.run(['ffmpeg','-v','quiet','-i',tmp,'-f','f32le','-ac','2','-'],capture_output=True).stdout,np.float32).reshape(-1,2).copy()
+    if tame_db is not None:
+        x=tame(x,tame_db)
+        subprocess.run(['ffmpeg','-y','-v','quiet','-f','f32le','-ar','44100','-ac','2','-i','-','-c:a','pcm_f32le',tmp],input=x.astype(np.float32).tobytes())
+    I,P=lufs(tmp); x=x*10**((target-I)/20)
+    lim=np.abs(x).max()>10**(lim_db/20)
+    if lim: x=limit(x,10**(lim_db/20))
+    if edge:
+        n1=int(.015*44100); n2=int(.03*44100); x[:n1]*=np.linspace(0,1,n1)[:,None]; x[-n2:]*=np.linspace(1,0,n2)[:,None]
+    subprocess.run(['ffmpeg','-y','-v','quiet','-f','f32le','-ar','44100','-ac','2','-i','-','-c:a','aac','-b:a',br,'-movflags','+faststart','-f','mp4',OUT+out],input=x.astype(np.float32).tobytes())
+    I2,P2=lufs(OUT+out)
+    d=float(run(['ffprobe','-v','quiet','-show_entries','format=duration','-of','csv=p=0',OUT+out]).stdout)
+    print(f'{out}: seg {s:.2f}-{e:.2f} ({e-s:.2f}s) in {I:.1f} LUFS pk {P:.1f} -> {I2:.1f} LUFS pk {P2:.1f}, dur {d:.3f}, {len(open(OUT+out,"rb").read())/1e6:.2f} MB{" limited" if lim else ""}')
+def fx(src,out,maxdur=None,start=None,rms_db=-12):
+    sr=44100
+    x=np.frombuffer(subprocess.run(['ffmpeg','-v','quiet','-i',RAW+src,'-ac','1','-ar',str(sr),'-f','f32le','-'],capture_output=True).stdout,np.float32).copy()
+    w=int(.01*sr); env=np.array([np.sqrt(np.mean(x[i:i+w]**2)) for i in range(0,len(x)-w,w)]); db=20*np.log10(env+1e-9)
+    on=np.argmax(db>db.max()-40); off=len(db)-np.argmax(db[::-1]>db.max()-50)
+    a=max(0,on*w-int(.004*sr)); b=min(len(x),off*w+int(.02*sr))
+    if start is not None: a=int(start*sr)
+    if maxdur: b=min(b,a+int(maxdur*sr))
+    y=x[a:b].copy()
+    f=min(len(y)//4,int(.06*sr)); y[-f:]*=np.linspace(1,0,f)**2; y[:int(.003*sr)]*=np.linspace(0,1,int(.003*sr))
+    w5=int(.05*sr); rms=max(np.sqrt(np.mean(y[i:i+w5]**2)) for i in range(0,max(1,len(y)-w5),w5//4))
+    g=10**(rms_db/20)/rms; pk=np.abs(y).max()*g
+    if pk>10**(-1/20): g*=10**(-1/20)/pk
+    y*=g
+    subprocess.run(['ffmpeg','-y','-v','quiet','-f','f32le','-ar',str(sr),'-ac','1','-i','-','-c:a','libmp3lame','-b:a','96k',OUT+out],input=y.astype(np.float32).tobytes())
+    print(f'{out}: kept {a/sr:.2f}-{b/sr:.2f}s ({len(y)/sr:.2f}s) gain {20*np.log10(g):+.1f} dB, peak at {np.argmax(np.abs(y))/sr:.2f}s, {len(open(OUT+out,"rb").read())/1e3:.1f} kB')
+
+# Loop points from find_loop with an 8-beat crossfade (beats detected at 117.5 bpm for map and War, 143.6 for the fights).
+def build():
+ music('cbmap.mp3',119.00,231.34,'music-cb-map.mp4',-19.5)           # xf 4.063
+ # fights in three stages like the Workshop (v5.3): 70%, 85% and 100% tempo, loop points scaled by 1/tempo
+ # ffmpeg -i cbfight.mp3 -af "rubberband=tempo=0.7:transients=crisp:window=standard:pitchq=quality:channels=together" -c:a pcm_f32le cbfight70.wav (and 0.85)
+ music('cbfight70.wav',38.771,190.671,'music-cb-fight-s1.mp4',-16)   # xf 4.910
+ music('cbfight85.wav',31.929,157.024,'music-cb-fight2.mp4',-16)     # xf 4.044
+ music('cbfight.mp3',27.14,133.47,'music-cb-fight.mp4',-16)          # xf 3.437
+ music('cbwar.mp3',25.05,91.65,'music-cb-war.mp4',-16,'96k',lim_db=-4)  # xf 4.017
+ music('amb.mp3',0,30.0,'amb-cabinet.mp4',-26,'64k',tame_db=8)       # xf 3
+ fx('fx-musket.mp3','fx-musket.mp3',1.6)
+ fx('fx-wave.mp3','fx-wave.mp3',2.2)
+
+if __name__=='__main__':
+    if sys.argv[1]=='loop': find_loop(sys.argv[2],float(sys.argv[3]),float(sys.argv[4]),int(sys.argv[5]),float(sys.argv[6]) if len(sys.argv)>6 else 0)
+    else: build()

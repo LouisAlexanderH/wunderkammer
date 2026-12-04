@@ -1,0 +1,31 @@
+# Minimal threaded HTTP/1.1 server with Range support, to test the build like a real host (connection limits apply).
+import os, sys, re, http.server, socketserver
+ROOT=sys.argv[1]; PORT=int(sys.argv[2])
+class H(http.server.SimpleHTTPRequestHandler):
+    protocol_version='HTTP/1.1'
+    def __init__(s,*a,**k): super().__init__(*a,directory=ROOT,**k)
+    def log_message(s,*a): pass
+    def send_head(s):
+        path=s.translate_path(s.path)
+        if os.path.isdir(path): path=os.path.join(path,'index.html')
+        if not os.path.isfile(path): s.send_error(404); return None
+        size=os.path.getsize(path); ctype=s.guess_type(path)
+        if path.endswith('.mp4'): ctype='video/mp4'
+        if path.endswith('.js'): ctype='text/javascript'
+        rg=s.headers.get('Range'); f=open(path,'rb')
+        if rg:
+            m=re.match(r'bytes=(\d+)-(\d*)',rg); a=int(m.group(1)); z=int(m.group(2)) if m.group(2) else size-1; z=min(z,size-1)
+            s.send_response(206); s.send_header('Content-Range',f'bytes {a}-{z}/{size}'); f.seek(a); s._len=z-a+1
+        else:
+            s.send_response(200); s._len=size
+        s.send_header('Content-Type',ctype); s.send_header('Accept-Ranges','bytes'); s.send_header('Content-Length',str(s._len)); s.end_headers(); return f
+    def copyfile(s,src,dst):
+        n=s._len
+        while n>0:
+            b=src.read(min(65536,n))
+            if not b: break
+            try: dst.write(b)
+            except Exception: break
+            n-=len(b)
+class TS(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads=True
+TS(('127.0.0.1',PORT),H).serve_forever()

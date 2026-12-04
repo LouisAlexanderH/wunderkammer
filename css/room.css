@@ -1,0 +1,106 @@
+/* The Wunderkammer room (v5.13, P5): the home screen, see ui/room.js. Everything is scoped under .room-root. */
+.room-root{position:absolute;inset:0;z-index:47;display:none;overflow:hidden;overflow:clip;background:#120c07;touch-action:none;user-select:none;-webkit-user-select:none;color:#EAD9B4}
+.room-root.on{display:block}
+.room-root .rbg{position:absolute;left:-40px;top:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(18px) brightness(.36) saturate(.8);transition:filter .8s;pointer-events:none}
+.room-root.inspect .rbg{filter:blur(18px) brightness(.2) saturate(.7)}
+.room-root .rstage{position:absolute;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 2.5%,#000 97.5%,transparent);mask-image:linear-gradient(transparent,#000 2.5%,#000 97.5%,transparent)}
+.room-root .rwalls{position:absolute;inset:0;z-index:1}
+.room-root .rwall{position:absolute;inset:0;visibility:hidden}
+.room-root .rwall.cur,.room-root .rwall.pre{visibility:visible}
+.room-root .rroom{position:absolute;inset:0;transform-origin:50% 50%;transition:transform .95s cubic-bezier(.22,.61,.36,1)}
+.room-root .rroom img.l{position:absolute;display:block;pointer-events:none;-webkit-user-drag:none}
+.room-root .rroom .base{left:0;top:0;width:100%;height:100%}
+.room-root .rroom .area{opacity:0;transition:opacity .2s}
+.room-root .rroom .area.on{opacity:1}
+.room-root .hit{position:absolute;cursor:pointer}
+.room-root .rgl{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;z-index:3}
+.room-root.turning .rgl{opacity:1}
+.room-root .rspot{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .8s ease;z-index:4}
+.room-root.inspect .rspot{opacity:1}
+/* light */
+.room-root canvas.beamc{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;pointer-events:none;opacity:.735}
+.room-root canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.room-root .flame{position:absolute;width:1.3%;height:2.4%;margin:-2.4% 0 0 -.65%;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 70%,#fff8d8 0,#ffd27a 35%,rgba(255,150,40,.75) 60%,rgba(255,120,20,0) 75%);transform-origin:50% 100%;animation:rflick 1.6s infinite;pointer-events:none;opacity:0;transition:opacity .8s}
+.room-root .glow{position:absolute;width:18%;aspect-ratio:1;margin:-9% 0 0 -9%;border-radius:50%;background:radial-gradient(circle,rgba(255,200,120,.45) 0,rgba(255,170,80,.18) 40%,rgba(255,150,60,0) 70%);mix-blend-mode:screen;pointer-events:none;opacity:0;transition:opacity .8s;animation:rgl 2.3s infinite}
+.room-root.lit .flame,.room-root.lit .glow{opacity:.55}
+@keyframes rflick{0%,100%{transform:scale(1,1) rotate(-2deg)}25%{transform:scale(.92,1.08) rotate(2deg)}50%{transform:scale(1.05,.95) rotate(-1deg)}75%{transform:scale(.96,1.04) rotate(1.5deg)}}
+@keyframes rgl{0%,100%{transform:scale(.94)}50%{transform:scale(1.04)}}
+/* the menu: it shows only while you rest on the front wall */
+.room-root .fade{opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+.room-root.home .fade{opacity:1;pointer-events:auto;transition:opacity .5s ease var(--d,0s),transform .55s cubic-bezier(.2,.9,.3,1.25) var(--d,0s)}
+.room-root .tag.fade{transform:translate(-50%,calc(-100% + 10px))}
+.room-root.home .tag.fade{transform:translate(-50%,-100%)}
+.room-root .rpurse.fade{transform:translate(-50%,-8px)}
+.room-root.home .rpurse.fade{transform:translate(-50%,0)}
+.room-root .rkey.fade{transform:translateY(-8px)}
+.room-root.home .rkey.fade{transform:none}
+.room-root .rpurse{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;display:flex;align-items:center;gap:8px;padding:5px 14px 5px 11px;border-radius:999px;background:linear-gradient(180deg,rgba(58,38,20,.92),rgba(36,23,12,.92));border:1.5px solid #C9A24A;box-shadow:0 3px 12px rgba(0,0,0,.5);font:400 20px 'IM Fell English SC',serif;color:#F1D58A;z-index:6;white-space:nowrap}
+.room-root .rpurse small{font:400 13px 'EB Garamond',serif;color:#EAD9B4;opacity:.8}
+.room-root .rcodex{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;width:42px;height:42px;border-radius:50%;padding:0;background:rgba(36,23,12,.85);border:1.5px solid #C9A24A;color:#F1D58A;display:flex;align-items:center;justify-content:center;z-index:6;cursor:pointer}
+.room-root .rcodex.fade{transform:translateY(-8px)}
+.room-root.home .rcodex.fade{transform:none}
+.room-root .rkey{position:absolute;top:calc(8px + env(safe-area-inset-top));right:10px;width:42px;height:42px;border-radius:50%;padding:0;background:rgba(36,23,12,.85);border:1.5px solid #C9A24A;color:#F1D58A;display:flex;align-items:center;justify-content:center;z-index:6;cursor:pointer}
+.room-root .tag{position:absolute;padding:5px 11px 6px;border-radius:4px;background:linear-gradient(180deg,#F6EDD6,#E4D3AC);color:#2A1A10;font:400 15px/1.15 'EB Garamond',serif;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.5);border:1px solid #9C7B3C;z-index:4;cursor:pointer;text-align:center}
+.room-root .tag::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#E4D3AC;border-bottom:0}
+.room-root .tag b{font-family:'IM Fell English SC',serif;font-weight:normal}
+.room-root .tag small{display:block;font-size:12.5px;font-style:italic;opacity:.75}
+.room-root .tag .seal{display:inline-block;min-width:18px;height:18px;margin-left:6px;padding:0 4px;border-radius:9px;background:#8E2418;color:#F6E6C0;font:600 12px/18px 'EB Garamond',serif;text-align:center;vertical-align:1px}
+.room-root .tag.big{font-size:17px;padding:7px 15px}
+.room-root .tag.off b{opacity:.7}
+/* the wall's name when you arrive at a side wall */
+.room-root .rtitle{position:absolute;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-8px);text-align:center;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;z-index:6;color:#F1D58A;text-shadow:0 2px 10px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8);white-space:nowrap}
+.room-root .rtitle b{display:block;font:400 27px 'IM Fell English SC',serif;letter-spacing:.5px}
+.room-root .rtitle span{font:italic 400 14px 'EB Garamond',serif;color:#EAD9B4}
+.room-root .rtitle.on{opacity:1;transform:translate(-50%,0)}
+/* where else you can look: a faint arrow after a moment of rest */
+.room-root .rhint{position:absolute;top:50%;width:48px;height:76px;margin-top:-38px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:6;opacity:0;pointer-events:none;transition:opacity .8s;color:#F1D58A;font:400 36px/1 'EB Garamond',serif;text-shadow:0 0 12px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9);cursor:pointer}
+.room-root .rhint small{font:400 10px 'IM Fell English SC',serif;margin-top:3px;opacity:.9}
+.room-root .rhint.l{left:0;--hx:-5px}.room-root .rhint.r{right:0;--hx:5px}
+.room-root:not(.idle) .rhint{transition-duration:.2s}
+.room-root.idle .rhint.on{opacity:.85;pointer-events:auto;animation:rhintp 2.6s ease-in-out infinite}
+@keyframes rhintp{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--hx))}}
+/* the museum label */
+.room-root .rlabel{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;z-index:8;transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .6s cubic-bezier(.2,.9,.3,1.1),visibility 0s .6s;background:linear-gradient(180deg,#F6EDD6,#E2D2AC);color:#2A1A10;border-radius:8px;border:1.5px solid #C9A24A;box-shadow:0 10px 30px rgba(0,0,0,.6);padding:14px 16px 12px;font-family:'EB Garamond',serif;-webkit-user-select:text;user-select:text}
+.room-root .rlabel.up{transform:none;visibility:visible;transition:transform .6s cubic-bezier(.2,.9,.3,1.1),visibility 0s}
+.room-root .rlabel h2{margin:0;padding-right:24px;font:400 23px/1.1 'IM Fell English SC',serif;color:#7A1E0C}
+.room-root .rlabel .o{font-style:italic;font-size:14px;opacity:.75;margin:3px 0 8px}
+.room-root .rlabel p{margin:0 0 8px;font-size:16px;line-height:1.35}
+.room-root .rlabel .e{font-size:14px;border-top:1px solid rgba(122,30,12,.25);padding-top:7px;opacity:.85}
+.room-root .rlabel .x{position:absolute;right:6px;top:4px;width:36px;height:36px;padding:0;border:0;background:none;font:400 26px/1 'EB Garamond',serif;color:#2A1A10;opacity:.5;cursor:pointer}
+.room-root .rlabel .nw{display:block;margin-bottom:2px;font:400 13px 'IM Fell English SC',serif;color:#8E2418;letter-spacing:.4px}
+.room-root .rlabel .nw:empty{display:none}
+.room-root .ropen{position:absolute;inset:0;z-index:9;background:#120c07;display:flex;align-items:center;justify-content:center;color:#C9A24A;font:400 17px 'EB Garamond',serif;letter-spacing:.3px;transition:opacity .7s}
+.room-root .ropen i::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:rdots 1.4s steps(4) infinite}
+@keyframes rdots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.room-root .ropen.done{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.room-root .flame,.room-root .glow{animation:none}.room-root .rroom{transition:none}}
+/* the page never slides sideways (a focused control could scroll #app, which is a little wider than the screen) */
+#app{overflow:clip}
+/* toasts stay readable over the room */
+.toast{z-index:49}
+/* the dealer */
+.dlrp{margin:6px 0 2px;color:#E6D9BC}
+.dlr{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:10px 0;border-radius:12px;border:1px solid rgba(201,162,74,.4);background:linear-gradient(rgba(255,240,210,.07),rgba(0,0,0,.22))}
+.dlr img{width:84px;height:70px;object-fit:contain;flex:none}
+.dlrt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.dlrt b{font:400 20px 'IM Fell English SC',serif;color:var(--goldt)}
+.dlrt span{font-size:14.5px;color:#D9C8A6;line-height:1.3}
+.dlrown{display:flex;align-items:center;gap:4px;font-size:13.5px;color:#BFA67E;white-space:nowrap}
+/* menus (v5.14): section heads in the settings, the dealer's tabs, the deck builder's way to the dealer, the Codex */
+.sheet h3.mh{margin:18px 2px 8px;font:400 19px 'IM Fell English SC',serif;color:var(--goldt);opacity:.9}
+.dtabs{margin:10px 0 12px}
+.dtabs .dbn{font-size:13px;opacity:.75}
+.mrow.dbdeal{margin:16px 0 4px}
+.sheet h3.cxh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:18px 2px 8px}
+.sheet h3.cxh span{font:italic 400 13.5px 'EB Garamond',serif;color:#BFA67E}
+.cxlist{display:flex;flex-direction:column;gap:6px}
+.cxrow{border:1px solid rgba(201,162,74,.35);border-radius:10px;background:linear-gradient(rgba(255,240,210,.06),rgba(0,0,0,.2));padding:0}
+.cxrow summary,.cxrow.off{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 12px;list-style:none;cursor:pointer}
+.cxrow summary::-webkit-details-marker{display:none}
+.cxrow b{font:400 17px 'IM Fell English SC',serif;color:#F1D58A}
+.cxrow small{font-size:13px;color:#BFA67E;white-space:nowrap}
+.cxrow .codex{margin:0 12px 12px;font-size:15.5px;line-height:1.4}
+.cxrow[open]{border-color:rgba(201,162,74,.7)}
+.cxrow.off{cursor:default;opacity:.75}
+.cxrow.off b{display:flex;align-items:center;gap:6px;color:#A8957A;font-size:15.5px}
+.cxrow.off small{white-space:normal;text-align:right}

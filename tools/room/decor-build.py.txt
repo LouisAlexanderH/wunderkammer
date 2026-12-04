@@ -1,0 +1,62 @@
+# Decor layers for the Wunderkammer room (v5.15, U13): six generated pieces (GPT Image 2.5 Flare, transparent, 3 CU each)
+# trimmed, toned to their wall and given a contact and a cast shadow, then written as WebP layers with alpha.
+# usage: python3 build.py  -> art/img/room/<id>.webp, prints DECOR_AT entries, writes previews to /tmp/rt/dec_<wall>.png
+import json, numpy as np
+from PIL import Image, ImageFilter
+RAW='/home/claude/decor/raw/'; OUT='/home/claude/wk/art/img/room/'
+# id: wall, target height (px on the 1024 x 1824 wall), bottom centre (x, y) where it stands, light from (-1 left, 1 right),
+#     tone (brightness), shadow length factor
+CFG={
+ 'tulipvase':dict(wall='front',h=112,foot=(54,1074),light=-1,tone=1.0,cast=.0),
+ 'parrot':   dict(wall='nat',  h=470,foot=(150,1790),light=1,tone=.84,cast=.32),
+ 'lectern':  dict(wall='nat',  h=455,foot=(905,1795),light=1,tone=.84,cast=.32),
+ 'globe':    dict(wall='sci',  h=380,foot=(850,1795),light=-1,tone=.86,cast=.30),
+ 'greyhound':dict(wall='front',h=190,foot=(590,1468),light=-1,tone=.93,cast=.0),
+ 'armour':   dict(wall='mir',  h=470,foot=(880,1795),light=1,tone=.84,cast=.32),
+}
+BASE={'front':'base','nat':'nbase','sci':'sbase','mir':'mbase'}
+def load(i):
+    im=Image.open(RAW+i+'.png').convert('RGBA'); a=np.array(im)
+    al=a[...,3].astype(np.float32); al[al<14]=0; a[...,3]=al.astype(np.uint8)
+    ys,xs=np.where(a[...,3]>40); im=Image.fromarray(a).crop((xs.min(),ys.min(),xs.max()+1,ys.max()+1)); return im
+res={}
+walls={}
+for i,c in CFG.items():
+    im=load(i); s=c['h']/im.height; w=round(im.width*s); im=im.resize((w,c['h']),Image.LANCZOS)
+    a=np.array(im).astype(np.float32)
+    # tone: the wall's light level, a touch warmer, brighter on the side the light comes from
+    gx=np.linspace(-1,1,w)[None,:]*c['light']; grad=1+.07*gx
+    a[...,:3]*=c['tone']*grad[...,None]; a[...,0]*=1.02; a[...,2]*=.93
+    a[...,:3]=np.clip(a[...,:3],0,255); obj=Image.fromarray(a.astype(np.uint8))
+    # canvas with room for the shadows
+    pad=int(c['h']*.45); W,H=w+2*pad,c['h']+pad//2; cv=Image.new('RGBA',(W,H),(0,0,0,0))
+    ox,oy=pad,0; alpha=obj.split()[3]
+    sh=Image.new('L',(W,H),0)
+    # contact shadow: a soft ellipse under the foot
+    from PIL import ImageDraw
+    d=ImageDraw.Draw(sh); ew=w*.42; eh=max(6,c['h']*.035); fx=ox+w/2; fy=oy+c['h']-eh*.4
+    d.ellipse([fx-ew,fy-eh,fx+ew,fy+eh],fill=215)
+    if c['cast']>0:   # cast shadow: the silhouette laid on the floor, away from the light
+        sil=alpha.transform(alpha.size,Image.AFFINE,(1,0,0,0,1,0)).transpose(Image.FLIP_TOP_BOTTOM)
+        sil=sil.resize((w,max(1,int(c['h']*c['cast']))))
+        shear=-c['light']*.9; sl=sil.transform((W,sil.height),Image.AFFINE,(1,shear,-shear*sil.height-ox,0,1,0) if shear<0 else (1,shear,-ox,0,1,0))
+        sl=sl.point(lambda v:int(v*.72)); sh.paste(Image.composite(sl,Image.new('L',sl.size,0),sl),(0,oy+c['h']-int(sil.height*.08)),sl)
+    sh=sh.filter(ImageFilter.GaussianBlur(max(3,c['h']*.02)))
+    shadow=Image.new('RGBA',(W,H),(30,18,8,0)); shadow.putalpha(sh.point(lambda v:int(v*.88)))
+    cv.alpha_composite(shadow); cv.alpha_composite(obj,(ox,oy))
+    bb=cv.getbbox(); cv=cv.crop(bb); x0=c['foot'][0]-w/2-ox+bb[0]; y0=c['foot'][1]-c['h']-oy+bb[1]
+    cv.save(OUT+i+'.webp',quality=86,method=6)
+    hit=[int(c['foot'][0]-w/2),int(c['foot'][1]-c['h']),int(c['foot'][0]+w/2),int(c['foot'][1])]
+    res[i]=dict(wall=c['wall'],x=round(x0),y=round(y0),w=cv.width,hit=hit)
+    walls.setdefault(c['wall'],[]).append((i,cv,round(x0),round(y0)))
+# previews: every place and every piece on, scaled down
+L=json.load(open('/tmp/gen/layout.json'))
+for wall,items in walls.items():
+    b=Image.open(OUT+BASE[wall]+'.webp').convert('RGBA')
+    for k,v in L[wall]['A'].items():
+        im=Image.open(OUT+L[wall]['pre']+k+'.webp').convert('RGBA').resize((v[2],v[3])); b.alpha_composite(im,(v[0],v[1]))
+    if wall=='front': c=Image.open(OUT+'cat.webp').convert('RGBA').resize((180,150)); b.alpha_composite(c,(10,1092))
+    for i,cv,x,y in items:
+        b.alpha_composite(cv,(max(0,x),max(0,y)),(max(0,-x),max(0,-y)))
+    b.convert('RGB').save(f'/tmp/rt/dec_{wall}.png')
+print(json.dumps(res))

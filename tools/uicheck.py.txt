@@ -1,0 +1,44 @@
+# UI-driven runs through Playwright (rename to uicheck.py). Usage: ACTS=2 python3 tools/uicheck.py wk:9 wk:17 > ui.json; compare with node tools/headless.mjs wk:9 wk:17
+import os
+import sys, asyncio, os, json, mimetypes
+from playwright.async_api import async_playwright
+# UI regression: the bot plays whole runs through the real screens (tools/uidrive.js); prints each log as JSON lines.
+# usage: uicheck.py deck:seed [deck:seed ...]
+ROOT = os.environ.get('WKROOT', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the build folder
+mimetypes.add_type('text/javascript', '.js'); mimetypes.add_type('text/javascript', '.mjs'); mimetypes.add_type('image/webp', '.webp')
+
+async def serve(route):
+    url = route.request.url
+    if not url.startswith('http://wk.test/'):
+        await route.abort(); return
+    path = url[len('http://wk.test/'):].split('#')[0].split('?')[0] or 'index.html'
+    fp = os.path.join(ROOT, path)
+    if not os.path.isfile(fp):
+        await route.fulfill(status=404, body='not found'); return
+    await route.fulfill(status=200, body=open(fp, 'rb').read(), headers={'content-type': mimetypes.guess_type(fp)[0] or 'application/octet-stream'})
+
+async def main():
+    out = {}
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
+        for case in sys.argv[1:]:
+            deck, seed = case.split(':')
+            ctx = await b.new_context(viewport={'width': 390, 'height': 844})
+            await ctx.route('**/*', serve)
+            await ctx.add_init_script("window.__wkTurbo=true;localStorage.setItem('wk-guide-seen','1');" + ("localStorage.setItem('wk-runacts','2')" if os.environ.get('ACTS')=='2' else '') + "")
+            pg = await ctx.new_page()
+            errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e)))
+            await pg.goto(f'http://wk.test/index.html#seed-{seed}')
+            await pg.wait_for_function('window.__wk && window.__wk.W', timeout=20000)
+            log = await pg.evaluate("""async (deck) => {
+              const bot = await import('/tools/bot.js'); const ui = await import('/tools/uidrive.js');
+              const r = await bot.playRun(ui.uiRunAdapter(), { deck });
+              return { log: r.log, won: r.won, act: r.act, frag: window.__wk.W.RUN.frag, meta: window.__wk.W.META.frag };
+            }""", deck)
+            out[case] = log; out[case]['errors'] = errs
+            await ctx.close()
+        await b.close()
+    print(json.dumps(out))
+
+if __name__ == "__main__": asyncio.run(main())

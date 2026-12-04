@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Wunderkammer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="art/icon-192.png">
+<link rel="apple-touch-icon" href="art/apple-touch-icon.png">
+<meta name="theme-color" content="#120c07">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Wunderkammer">
+<link rel="stylesheet" href="css/fonts.css" data-v="css/fonts.css">
+<link rel="stylesheet" href="css/main.css" data-v="css/main.css">
+<link rel="stylesheet" href="css/room.css" data-v="css/room.css">
+</head>
+<body>
+<div id="bootCover" style="position:fixed;inset:0;z-index:200;background:#120c07;display:flex;align-items:center;justify-content:center;color:#C9A24A;font:italic 17px 'EB Garamond',Georgia,serif;letter-spacing:.3px">Opening the cabinet</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="spray"><stop offset="0" stop-color="#7A2814" stop-opacity=".95"/><stop offset=".6" stop-color="#8E3A1E" stop-opacity=".55"/><stop offset="1" stop-color="#8E3A1E" stop-opacity="0"/></radialGradient>
+<radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset=".55" stop-color="#140A00" stop-opacity="0"/><stop offset="1" stop-color="#140A00" stop-opacity=".6"/></radialGradient>
+<linearGradient id="rockG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D1AD80"/><stop offset="1" stop-color="#97704A"/></linearGradient>
+<linearGradient id="ochreG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B85A30"/><stop offset=".7" stop-color="#8A3519"/><stop offset="1" stop-color="#5E2210"/></linearGradient>
+<linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6E2D8"/><stop offset="1" stop-color="#AEB9C1"/></linearGradient>
+<linearGradient id="limeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAD6A8"/><stop offset="1" stop-color="#B48A50"/></linearGradient>
+<linearGradient id="lapisG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3466AE"/><stop offset="1" stop-color="#1A2A66"/></linearGradient>
+<linearGradient id="stormG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5F7480"/><stop offset="1" stop-color="#1E2C34"/></linearGradient>
+<linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F6878"/><stop offset="1" stop-color="#0E1C24"/></linearGradient>
+<linearGradient id="basaltG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1E1E24"/><stop offset=".5" stop-color="#3A3A42"/><stop offset="1" stop-color="#18181D"/></linearGradient>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .18  0 0 0 0 .12  0 0 0 0 .07  0 0 0 1.1 -.42"/></filter>
+<filter id="pigment" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="7" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.42" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="p"/><feDisplacementMap in="p" in2="t" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="ghWash" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="3" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -.9 .95" result="gm"/><feComposite in="d" in2="gm" operator="arithmetic" k1="0" k2="1" k3="-.06" k4="0" result="tex"/><feComposite in="tex" in2="d" operator="in"/></filter>
+<filter id="paintE" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values=".86 0 0 0 .11  0 .86 0 0 .075  0 0 .86 0 .045  0 0 0 1 0" result="warm"/><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="3" result="t"/><feDisplacementMap in="warm" in2="t" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="w"/><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b"/><feDiffuseLighting in="b" surfaceScale="5" diffuseConstant="1.15" lighting-color="#FFF4DE" result="l"><feDistantLight azimuth="235" elevation="38"/></feDiffuseLighting><feComponentTransfer in="l" result="l2"><feFuncR type="linear" slope=".55" intercept=".52"/><feFuncG type="linear" slope=".55" intercept=".5"/><feFuncB type="linear" slope=".5" intercept=".52"/></feComponentTransfer><feBlend in="w" in2="l2" mode="multiply" result="sh"/><feSpecularLighting in="b" surfaceScale="5" specularConstant=".55" specularExponent="16" lighting-color="#FFE6B8" result="sp"><feDistantLight azimuth="235" elevation="44"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/><feBlend in="sp2" in2="sh" mode="screen" result="lit"/><feComposite in="lit" in2="w" operator="in"/></filter>
+<filter id="heat" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence id="heatT" type="turbulence" baseFrequency=".012 .05" numOctaves="2" seed="1" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+<radialGradient id="glowT" cx="40%" cy="20%" r="80%"><stop offset="0" stop-color="#FFB060" stop-opacity=".35"/><stop offset="1" stop-color="#FFB060" stop-opacity="0"/></radialGradient>
+</defs></svg>
+<div id="app" class="act-cave">
+ <svg id="wall" aria-hidden="true"></svg>
+ <div id="dark"></div>
+ <div class="torch a"></div><div class="torch b"></div>
+ <div id="motes"></div>
+ <div id="frame"></div>
+ <header id="top">
+  <div id="plate">
+   <div class="hp" aria-label="Your Vitality and Guard"><span class="hpic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><div class="bar"><i id="hpB" style="width:100%"></i><span id="hpN">60 / 60</span></div><span class="badge grd" id="guardB"></span></div>
+   <div id="pbadges"><span class="badge faith" id="faithB"></span><span class="badge numb" id="numbB"></span></div>
+  </div>
+  <div id="act"><small id="actS">Origins · I</small><b id="actB">The Cave</b><span id="turnLbl"></span></div>
+  <button class="iconbtn" id="codexBtn" aria-label="Codex"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5c3-1.5 6-1.5 8 0v15c-2-1.5-5-1.5-8 0zM20 5c-3-1.5-6-1.5-8 0v15c2-1.5 5-1.5 8 0z"/></svg></button>
+  <button class="iconbtn" id="menuBtn" aria-label="Menu"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+ </header>
+ <section id="enemies"></section>
+ <div id="trait"></div>
+ <button id="ctSeal" aria-label="Contract" style="display:none"></button>
+ <section id="table"></section>
+ <div id="pickBar"></div>
+ <div id="playzone">Release to play</div>
+ <div id="brief" role="status"></div>
+ <div id="hint">Tap a card to bring it forward, hold to read it. Swipe it up to play it, onto an enemy to target it, onto the inkwell to ink it. Tap an enemy's move, a marker or a bar to see what it does.</div>
+ <section id="strip">
+  <button id="inkwell" aria-label="Inkwell"><b id="inkN">0</b></button>
+  <div id="inkinfo"><b>Ink</b><span id="inkSub"></span></div>
+  <div id="tally" aria-label="Cards played this turn"><div class="med"></div><div class="sub"></div></div>
+  <button class="btn" id="endBtn">End turn</button>
+ </section>
+ <section id="handzone">
+  <div id="hand"></div>
+  <button class="pile" id="drawPile"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg><span id="drawN">0</span></button>
+  <button class="pile" id="discard"><span id="discN">0</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+ </section>
+ <div id="flash"></div>
+ <div id="whiteflash"></div>
+ <div id="fx"></div>
+ <div id="banner"></div>
+ <div id="mapOv"></div>
+ <div id="evOv"></div>
+ <div class="overlay" id="rewardOv"><div id="codex"></div></div>
+ <div class="overlay" id="zoom"><div id="zoomWrap"></div><div class="row" id="zoomBtns"></div><div class="why" id="zoomWhy"></div></div>
+ <div class="overlay" id="sheetOv"><div class="sheet" id="sheet"></div></div>
+</div>
+<script src="ui/load.js"></script>
+</body>
+</html>
